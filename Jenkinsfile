@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -21,11 +22,33 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build') {
+            steps {
+                bat 'docker build -t 4vv24ci149/secondia:latest .'
+            }
+        }
+
+        stage('Docker Hub Push') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    bat 'echo %DOCKERHUB_TOKEN%| docker login --username %DOCKERHUB_USER% --password-stdin'
+                    bat 'docker push 4vv24ci149/secondia:latest'
+                    bat 'docker logout'
+                }
+            }
+        }
     }
 
     post {
         success {
-            echo 'Build and SonarQube analysis successful!'
+            echo 'Maven build, SonarQube analysis and Docker Hub push completed!'
         }
         failure {
             echo 'Pipeline failed. Check Console Output.'
