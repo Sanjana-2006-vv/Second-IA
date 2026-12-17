@@ -3,6 +3,7 @@ pipeline {
     agent any
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
@@ -38,7 +39,8 @@ pipeline {
                         passwordVariable: 'DOCKERHUB_TOKEN'
                     )
                 ]) {
-                    bat 'echo %DOCKERHUB_TOKEN%| docker login --username %DOCKERHUB_USER% --password-stdin'
+                    bat 'docker logout'
+                    bat 'echo %DOCKERHUB_TOKEN% | docker login -u %DOCKERHUB_USER% --password-stdin'
                     bat 'docker push 4vv24ci149/secondia:latest'
                     bat 'docker logout'
                 }
@@ -48,10 +50,11 @@ pipeline {
 
     post {
         success {
-            echo 'Maven build, SonarQube analysis and Docker Hub push completed!'
+            echo 'Maven build, SonarQube analysis and Docker Hub push completed successfully!'
         }
+
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo 'Pipeline failed. Check Console Output for errors.'
         }
     }
 }
